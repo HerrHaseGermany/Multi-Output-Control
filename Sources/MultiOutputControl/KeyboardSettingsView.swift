@@ -39,10 +39,14 @@ struct MasterVolumeView: View {
                 Button { manager.changeMaster(mute: true) } label: {
                     Image(systemName: manager.masterVolume == 0 ? "speaker.slash.fill" : "speaker.wave.2.fill")
                 }.buttonStyle(.plain).help("Mute or restore the included outputs")
-                Slider(value: $level, in: 0...1, onEditingChanged: { editing in
-                    dragging = editing
-                    if !editing { manager.changeMaster(level) }
-                }).accessibilityLabel("Master volume")
+                Slider(value: Binding(
+                    get: { level },
+                    set: { value in
+                        level = value
+                        manager.changeMaster(value)
+                    }
+                ), in: 0...1, onEditingChanged: { dragging = $0 })
+                .accessibilityLabel("Master volume")
             }.disabled(!manager.canControlGroup)
             if !manager.canControlGroup {
                 Text("Include a connected output with software volume control.")
